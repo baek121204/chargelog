@@ -20,6 +20,11 @@
         alert("저장했어요!");
       };
       card.querySelector(".charger-actions").prepend(b);
+      const e = document.createElement("button");
+      e.className = "secondary";
+      e.textContent = "이름 수정";
+      e.onclick = () => openModal(c);
+      card.querySelector(".charger-actions").append(e);
     });
   };
 
@@ -65,18 +70,4 @@
     if (!found.length) {
       title.textContent = "❓ 처음 보는 충전기예요";
     } else if (found.length > 1 && found[1].diff - found[0].diff < 0.1) {
-      title.textContent = "🤔 " + found.slice(0, 3).map(x => x.c.name).join(" 또는 ");
-    } else {
-      const c = found[0].c;
-      title.textContent = `⚡ ${c.name} 같아요`;
-      if (!localStorage.getItem("al_counted")) {
-        localStorage.setItem("al_counted", "1");
-        c.uses = (c.uses || 0) + 1; save(); render();
-      }
-    }
-  }
-
-  render();
-  tick();
-  setInterval(tick, 1000);
-})();
+      title.tex
