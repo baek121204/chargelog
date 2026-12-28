@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:aapt="http://schemas.android.com/aapt">
+
+    <background>
+        <shape>
+            <solid android:color="#0F0F1A" />
+        </shape>
+    </background>
+
+    <foreground>
+        <aapt:attr name="android:drawable">
+            <vector
+                android:width="108dp"
+                android:height="108dp"
+                android:viewportWidth="108"
+                android:viewportHeight="108">
+                <!-- 충전기 플러그 -->
+                <path android:fillColor="#B8B8C8"
+                    android:pathData="M34,35h3v10h-3z M43,35h3v10h-3z" />
+                <!-- 충전기 본체 -->
+                <path android:fillColor="#FFFFFF"
+                    android:pathData="M34,44h12q4,0 4,4v18q0,4 -4,4h-12q-4,0 -4,-4v-18q0,-4 4,-4z" />
+                <path android:fillColor="#00B894"
+                    android:pathData="M36,61h8v3h-8z" />
+                <!-- 보조배터리 -->
+                <path android:fillColor="#6C5CE7"
+                    android:pathData="M61,35h12q5,0 5,5v28q0,5 -5,5h-12q-5,0 -5,-5v-28q0,-5 5,-5z" />
+                <!-- 번개 -->
+                <path android:fillColor="#FFD32A"
+                    android:pathData="M69,44L61,57H66L64,66L73,52H68Z" />
+            </vector>
+        </aapt:attr>
+    </foreground>
+</adaptive-icon>
