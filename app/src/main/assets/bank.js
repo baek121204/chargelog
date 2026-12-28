@@ -45,7 +45,7 @@
   const oldRender = render;
   render = function () {
     oldRender();
-    const records = JSON.parse(AndroidBattery.records());
+        const records = AndroidBattery.records ? JSON.parse(AndroidBattery.records()) : [];
     const ids = JSON.parse(localStorage.getItem("al_log_ids") || "{}");
     document.querySelectorAll(".charger-card").forEach((card, i) => {
       const c = chargers[i];
