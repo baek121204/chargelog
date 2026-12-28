@@ -4,6 +4,14 @@
   const buttons = document.querySelector(".modal-buttons");
   buttons.parentNode.insertBefore(wrap, buttons);
 
+  function redraw() {
+    try {
+      render();
+    } catch (e) {
+      alert("화면 오류: " + e.message);
+    }
+  }
+
   const oldOpen = openModal;
   openModal = function (c = null) {
     oldOpen(c);
@@ -11,24 +19,33 @@
     $("mah-input").value = (c && c.mah) || "";
   };
 
-  const oldSave = $("save-btn").onclick;
   $("save-btn").onclick = function () {
-    const id = editingId;
-    const kind = $("kind-input").value;
-    const mah = $("mah-input").value.trim();
-    oldSave();
-    if (!$("modal").classList.contains("hidden")) return;
-    const c = id ? chargers.find(x => x.id === id) : chargers[0];
-    c.kind = kind;
-    c.mah = mah;
-    save();
-    render();
+    const name = $("name-input").value.trim();
+    if (!name) { alert("이름을 입력해주세요!"); return; }
+    let c = chargers.find(x => x.id === editingId);
+    if (!c) {
+      c = { id: Date.now().toString(), uses: 0, createdAt: new Date().toISOString().slice(0, 10) };
+      chargers.unshift(c);
+    }
+    c.name = name;
+    c.memo = $("memo-input").value.trim();
+    c.photo = currentPhoto;
+    c.kind = $("kind-input").value;
+    c.mah = $("mah-input").value.trim();
+    try {
+      save();
+    } catch (e) {
+      alert("저장 오류: " + e.message);
+      return;
+    }
+    closeModal();
+    redraw();
   };
 
   const oldRender = render;
   render = function () {
     oldRender();
-    const records = window.AndroidBattery ? JSON.parse(AndroidBattery.records()) : [];
+    const records = JSON.parse(AndroidBattery.records());
     const ids = JSON.parse(localStorage.getItem("al_log_ids") || "{}");
     document.querySelectorAll(".charger-card").forEach((card, i) => {
       const c = chargers[i];
@@ -43,5 +60,5 @@
     });
   };
 
-  render();
+  redraw();
 })();
