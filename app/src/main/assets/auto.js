@@ -5,6 +5,27 @@
   document.querySelector("main").prepend(box);
 
   let samples = [], profile = null;
+  const learned = new Set();
+
+  function mid(a) {
+    if (!a.length) return 0;
+    a.sort((x, y) => x - y);
+    const h = Math.floor(a.length / 2);
+    return a.length % 2 ? a[h] : (a[h - 1] + a[h]) / 2;
+  }
+
+  function learn(c) {
+    const list = c.samples || (c.profile ? [c.profile] : []);
+    list.push(profile);
+    if (list.length > 20) list.shift();
+    c.samples = list;
+    const same = list.filter(s => s.type === profile.type);
+    c.profile = {
+      type: profile.type,
+      w: mid(same.map(s => s.w)),
+      max: mid(same.map(s => s.max).filter(m => m > 0))
+    };
+  }
 
   const oldRender = render;
   render = function () {
@@ -12,12 +33,17 @@
     document.querySelectorAll(".charger-card").forEach((card, i) => {
       const c = chargers[i];
       const actions = card.querySelector(".charger-actions");
+      const n = c.samples ? c.samples.length : (c.profile ? 1 : 0);
       const b = document.createElement("button");
       b.className = "secondary";
-      b.textContent = c.profile ? "다시 측정 저장" : "이 충전기로 저장";
+      b.textContent = n ? "더 학습 (" + n + "회)" : "이 충전기로 저장";
       b.onclick = () => {
         if (!profile) { alert("충전기를 꽂고 15초 정도 기다려 주세요."); return; }
-        c.profile = profile; save(); render();
+        if (learned.has(c.id)) { alert("뽑았다가 다시 꽂은 뒤 학습해 주세요."); return; }
+        learn(c);
+        learned.add(c.id);
+        save();
+        render();
       };
       const e = document.createElement("button");
       e.className = "secondary";
@@ -57,7 +83,7 @@
     if (!d.type) {
       samples = [];
       profile = null;
-      localStorage.removeItem("al_counted");
+      learned.clear();
       title.textContent = "🔌 충전기를 꽂아 주세요";
       info.textContent = "배터리 " + d.level + "%";
       draw();
@@ -71,26 +97,8 @@
       title.textContent = "⏳ 충전기 확인 중...";
       return;
     }
-    const sorted = samples.slice(-15).sort((a, b) => a - b);
-    profile = { type: d.type, max: d.max, w: sorted[7] };
+    profile = { type: d.type, max: d.max, w: mid(samples.slice(-15)) };
     const found = guess(profile);
     if (!found.length) {
       title.textContent = "❓ 처음 보는 충전기예요";
-    } else if (found.length > 1 && found[1].diff - found[0].diff < 0.1) {
-      title.textContent = "🤔 " + found.slice(0, 3).map(x => x.c.name).join(" 또는 ");
-    } else {
-      const c = found[0].c;
-      title.textContent = "⚡ " + c.name + " 같아요";
-      if (!localStorage.getItem("al_counted")) {
-        localStorage.setItem("al_counted", "1");
-        c.uses = (c.uses || 0) + 1;
-        save();
-        render();
-      }
-    }
-  }
-
-  render();
-  tick();
-  setInterval(tick, 1000);
-})();
+    } else if (found.length > 1 && found[1].diff - found[0].diff
