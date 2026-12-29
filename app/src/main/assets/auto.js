@@ -19,7 +19,6 @@ al.mid = function (a) {
       })
       .filter(x => x.diff < 0.25).sort((a, b) => a.diff - b.diff);
   }
-
   function draw() {
     var g = $("al-graph").getContext("2d");
     g.clearRect(0, 0, 600, 200);
@@ -30,7 +29,30 @@ al.mid = function (a) {
     al.samples.forEach((w, i) => g.lineTo(i * 10, 200 - w / top * 200));
     g.stroke();
   }
-
   function title(t) { $("al-title").textContent = t; }
-
-  functi
+  function tick() {
+    var d = JSON.parse(AndroidBattery.read());
+    al.level = d.level;
+    al.profile = null;
+    if (!d.type) {
+      al.samples = [];
+      al.learned.clear();
+      title("🔌 충전기를 꽂아 주세요");
+      $("al-info").textContent = "배터리 " + d.level + "%";
+      return draw();
+    }
+    al.samples.push(d.watt);
+    if (al.samples.length > 60) al.samples.shift();
+    $("al-info").textContent = d.type + " · " + d.watt.toFixed(1) + "W · " + d.level + "%";
+    draw();
+    if (d.level >= 80) return title("🔋 80% 이상이라 판별을 쉬어요");
+    if (al.samples.length < 15) return title("⏳ 충전기 확인 중...");
+    al.profile = { type: d.type, max: d.max, w: al.mid(al.samples.slice(-15)) };
+    var f = guess(al.profile);
+    if (!f.length) title("❓ 처음 보는 충전기예요");
+    else if (f[1] && f[1].diff - f[0].diff < 0.1) title("🤔 " + f[0].c.name + " 또는 " + f[1].c.name);
+    else title("⚡ " + f[0].c.name + " 같아요");
+  }
+  tick();
+  setInterval(tick, 1000);
+})();
