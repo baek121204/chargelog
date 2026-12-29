@@ -1,0 +1,29 @@
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: sans-serif; background: #0f0f1a; color: #fff; padding: 20px 16px 40px; }
+header { text-align: center; margin-bottom: 24px; }
+h1 { font-size: 26px; margin-bottom: 4px; }
+.sub { color: #9a9ab0; font-size: 14px; }
+main { max-width: 500px; margin: 0 auto; }
+button { font-family: inherit; border: none; border-radius: 12px; font-size: 15px; padding: 14px; }
+.primary { background: #6c5ce7; color: #fff; width: 100%; font-weight: 600; }
+.secondary { background: #2a2a3e; color: #fff; flex: 1; }
+#add-btn { margin-bottom: 20px; }
+.charger-card { background: #1c1c2e; border-radius: 16px; padding: 12px; margin-bottom: 12px; display: flex; gap: 12px; align-items: center; }
+.charger-card img { width: 72px; height: 72px; border-radius: 12px; object-fit: cover; flex-shrink: 0; }
+.charger-info { flex: 1; min-width: 0; }
+.charger-info h3 { font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.charger-info p { font-size: 13px; color: #9a9ab0; margin-top: 4px; }
+.charger-actions { display: flex; flex-direction: column; gap: 6px; }
+.charger-actions button { padding: 8px 12px; font-size: 12px; }
+.use-btn { background: #00b894; color: #fff; }
+.del-btn { background: #2a2a3e; color: #ff7675; }
+.empty { text-align: center; color: #6a6a85; font-size: 14px; padding: 40px 0; }
+.modal { position: fixed; inset: 0; background: rgba(0,0,0,0.7); display: flex; align-items: center; justify-content: center; padding: 16px; z-index: 100; }
+.modal.hidden, .hidden { display: none; }
+.modal-content { background: #1c1c2e; border-radius: 20px; padding: 24px; width: 100%; max-width: 400px; max-height: 90vh; overflow-y: auto; }
+label { display: block; font-size: 13px; color: #9a9ab0; margin: 16px 0 8px; }
+input { width: 100%; background: #2a2a3e; color: #fff; border: none; border-radius: 10px; padding: 12px; font-size: 15px; }
+#photo-preview-wrap { margin-top: 12px; }
+#photo-preview { width: 100%; max-height: 200px; object-fit: cover; border-radius: 12px; }
+.modal-buttons { display: flex; gap: 10px; margin-top: 24px; }
+.modal-buttons button { white-space: nowrap; }
