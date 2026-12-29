@@ -5,6 +5,9 @@ al.mid = function (a) {
   var h = Math.floor(a.length / 2);
   return a.length % 2 ? a[h] : (a[h - 1] + a[h]) / 2;
 };
+al.band = function (level) {
+  return level < 40 ? 0 : level < 60 ? 1 : 2;
+};
 (function () {
   var box = document.createElement("div");
   box.style.cssText = "background:#1c1c2e;border-radius:16px;padding:14px;margin-bottom:16px";
@@ -12,12 +15,17 @@ al.mid = function (a) {
   document.querySelector("main").prepend(box);
 
   function guess(p) {
-    return chargers.filter(c => c.profile && c.profile.type === p.type)
-      .map(c => {
-        var k = p.max && c.profile.max ? "max" : "w";
-        return { c: c, diff: Math.abs(c.profile[k] - p[k]) / Math.max(c.profile[k], 1) };
-      })
-      .filter(x => x.diff < 0.25).sort((a, b) => a.diff - b.diff);
+    var found = [];
+    chargers.forEach(c => {
+      var same = (c.samples || []).filter(s => s.type === p.type && s.level !== undefined && al.band(s.level) === al.band(p.level));
+      if (!same.length) return;
+      var max = al.mid(same.map(s => s.max).filter(m => m > 0));
+      var useMax = p.max > 0 && max > 0;
+      var base = useMax ? max : al.mid(same.map(s => s.w));
+      var diff = Math.abs(base - (useMax ? p.max : p.w)) / Math.max(base, 1);
+      found.push({ c: c, diff: diff });
+    });
+    return { any: found.length > 0, list: found.filter(x => x.diff < 0.25).sort((a, b) => a.diff - b.diff) };
   }
   function draw() {
     var g = $("al-graph").getContext("2d");
@@ -47,9 +55,11 @@ al.mid = function (a) {
     draw();
     if (d.level >= 80) return title("🔋 80% 이상이라 판별을 쉬어요");
     if (al.samples.length < 15) return title("⏳ 충전기 확인 중...");
-    al.profile = { type: d.type, max: d.max, w: al.mid(al.samples.slice(-15)) };
-    var f = guess(al.profile);
-    if (!f.length) title("❓ 처음 보는 충전기예요");
+    al.profile = { type: d.type, max: d.max, w: al.mid(al.samples.slice(-15)), level: d.level };
+    var r = guess(al.profile);
+    var f = r.list;
+    if (!r.any) title("📚 이 잔량에서는 학습이 더 필요해요");
+    else if (!f.length) title("❓ 처음 보는 충전기예요");
     else if (f[1] && f[1].diff - f[0].diff < 0.1) title("🤔 " + f[0].c.name + " 또는 " + f[1].c.name);
     else title("⚡ " + f[0].c.name + " 같아요");
   }
